@@ -778,11 +778,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796060336,
-        "narHash": "sha256-PItUq6dsBzBXZjoS+MXQXfEn8KadsMnrsBHapDiYGgs=",
+        "lastModified": 1796060720,
+        "narHash": "sha256-rwZQqLj3fXfCLHSOKNvy7hFqBJuusE34sGWM7HagNWM=",
         "ref": "refs/heads/main",
-        "rev": "1f5868fbac733b716dca94f6dfe3a777eb70bed6",
-        "revCount": 182,
+        "rev": "c4f7a166e9bdd922da6d8cf92afb55a989e0090e",
+        "revCount": 184,
         "type": "git",
         "url": "ssh://git@github.com/j4n-r/tulsi.git"
       },
