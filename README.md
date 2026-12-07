@@ -2,6 +2,16 @@
 
 Some Linux Desktop stuff expects this directory to be `~/nix-config`
 
+Hosts:
+- Netcache: Nix Binary Cache (Harmonia)
+- Hetzner: Personal public Hetzner Server
+- j4n-r-HMB: Main personal laptop
+- j4n-r-TP6: Secondary personal laptop
+
+Everything below this line is LLM written
+
+--- 
+
 ## Secrets (sops-nix)
 
 Encrypted with [sops](https://github.com/getsops/sops) + age, committed to this repo,
