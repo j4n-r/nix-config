@@ -8,6 +8,8 @@
 
     settings.show_banner = false;
 
+    settings.completions.algorithm = "substring";
+
     # Nu marks invalid input (such as an undefined $variable) as white on red,
     # which is unreadable with Rose Pine. Use red underlined text instead.
     # Set as a whole record: `settings` sets fields one by one and would keep

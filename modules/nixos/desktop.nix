@@ -47,6 +47,8 @@
   # optional if you’ll use serial radios / autopilots later:
   services.udev.packages = [ pkgs.qgroundcontrol ];
 
+  services.flatpak.enable = true;
+
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.sessionVariables.EDITOR = "nvim";
   environment.sessionVariables.VISUAL = "nvim";
@@ -76,6 +78,7 @@
     #yaak
     seadrive-gui
 
+    stirling-pdf-desktop
     # nixpkgs electron 43.8.3 renders an empty window (NixOS/nixpkgs#578970).
     # Electron 44 avoids it without relying on the end-of-life Electron 42.
     (obsidian.override { electron = electron_44; })

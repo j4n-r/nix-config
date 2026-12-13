@@ -62,6 +62,8 @@ in
     unstable.clippy
 
     unstable.zotero
+    # only for autolith
+    unstable.bubblewrap
 
     pkgs.rocpkgs.nightly
   ]
@@ -72,6 +74,8 @@ in
     piWithNativeLibs
     claude-code
     claude-desktop
+    antigravity-cli
+    autolith
 
     # ... other tools
   ]);

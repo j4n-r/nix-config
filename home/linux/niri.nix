@@ -155,6 +155,17 @@
         };
       };
       window-rules = [
+        # DMS's layout.kdl rounds every window (geometry-corner-radius 16). Niri
+        # only drops that for maximized/fullscreen windows, not for full-width
+        # columns with gaps 0, so square the corners here (included after DMS).
+        {
+          geometry-corner-radius = {
+            top-left = 0.0;
+            top-right = 0.0;
+            bottom-left = 0.0;
+            bottom-right = 0.0;
+          };
+        }
         {
           matches = [ { app-id = "^org\\.wezfurlong\\.wezterm$"; } ];
           default-column-width = { };
