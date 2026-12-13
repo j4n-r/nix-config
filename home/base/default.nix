@@ -10,6 +10,8 @@
 
   imports = [
     ./amp.nix
+    ./git.nix
+    ./ssh.nix
     ./fonts.nix
     ./fish.nix
     ./nushell.nix
