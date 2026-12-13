@@ -1,6 +1,31 @@
-# Nix Config
+# NixOS configuration
 
-Some Linux Desktop stuff expects this directory to be `~/nix-config`
+| Host | Role | Activation |
+| --- | --- | --- |
+| `j4n-r-hmb` | Niri laptop, headless Amp runner and Sunshine | Local rebuild |
+| `j4n-r-tp6` | Niri laptop | Local rebuild |
+| `netcache` | x86_64 Harmonia binary cache | Manual deploy-rs |
+| `hetzner` | ARM64 Tulsi and Stirling PDF server | GitHub Actions and comin |
+
+## Laptop updates
+
+Keep the checkout at `~/nix-config` for the Dux wallpaper and Amp runner. Both laptops need SSH access to `nix-private` and the personal age key for SOPS. Home Manager runs as part of the system rebuild.
+
+From the checkout, build first to compare the proposed generation with the running system:
+
+```nu
+nixos-rebuild build --flake .
+nix store diff-closures /run/current-system ./result
+nixos-rebuild switch --flake . --sudo
+```
+
+To return to the previous generation, run `nixos-rebuild switch --rollback --sudo` or select an older generation at boot. Revert the relevant source change before rebuilding again.
+
+`mkLaptop` in `flake.nix` loads `modules/laptop.nix` and the host directory. Put shared CLI tools in `modules/base.nix`, developer tools in `modules/dev.nix`, desktop apps in `modules/nixos/desktop.nix` and AI tools in `modules/nixos/ai.nix`. Use `pkgs` for stable packages and `unstable` for exceptions. Both laptops import `home/base` and `home/linux`.
+
+To add a laptop, create `hosts/<hostname>/default.nix` with its hostname and hardware import, add the generated hardware file to Git, and register it with `mkLaptop`. Check the bootloader, swap, display settings and both state versions against the installation before switching. Keep machine-specific Home Manager settings in a host module as HMB does.
+
+Update individual inputs with `nix flake update <input>`. Review `flake.lock` before committing: all four machines share the main `nixpkgs` pin. Format changed Nix files with `nixfmt`; `nix-instantiate --parse <file>` checks syntax only.
 
 Hosts:
 - Netcache: Nix Binary Cache (Harmonia)
@@ -66,7 +91,7 @@ Binary cache server (Harmonia) + Tailscale. Config in `hosts/netcache/`, secrets
 deploy-rs is defined in `flake.nix` (`deploy.nodes.netcache`) and runs from the laptop:
 
 ```bash
-deploy .#netcache    # deploy-rs is in the devShell (modules/dev.nix): nix develop -c deploy .#netcache
+deploy .#netcache
 ```
 
 ```nix
@@ -87,9 +112,8 @@ Notes:
   back to your _local_ username and the deploy fails).
 - If `sshUser` differs from the profile `user`, deploy-rs activates via `sudo -u <user>`;
   since both are `root` here, no sudo is involved.
-- deploy-rs activates atomically and auto-rolls back on boot failure (magic rollback).
-- `checks` in `flake.nix` runs `deployChecks`, so `nix flake check` also verifies all
-  deploy targets.
+- Magic rollback reverts an unconfirmed activation, not a failure on a later reboot.
+- `nix flake check` runs deploy checks for the current architecture.
 
 ### Deploy (nixos-rebuild alternative)
 
@@ -104,14 +128,12 @@ access to your SSH keys. Let the _target_ elevate with `--use-remote-sudo` inste
 
 ### Push to the cache
 
-Build all host closures, upload, sign remotely (signing key never leaves the box):
+Build the TP6 closure, upload it, then sign it on Netcache so the signing key stays there:
 
-```fish
-for host in  j4n-r-tp6
-  set out (nix build --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")
-  nix copy --to ssh://netcache "$out"
-  ssh root@netcache "nix store sign --key-file /run/secrets/harmonia -r $out"
-end
+```nu
+let out = (nix build --no-link --print-out-paths .#nixosConfigurations.j4n-r-tp6.config.system.build.toplevel | str trim)
+nix copy --to ssh://netcache $out
+ssh root@netcache $"nix store sign --key-file /run/secrets/harmonia -r ($out)"
 ```
 
 Clients need netcache as substituter + its public key
@@ -119,16 +141,14 @@ Clients need netcache as substituter + its public key
 
 ```nix
 nix.settings = {
-  substituters = [ "http://152.53.17.131:5000" ];
-  trusted-public-keys = [ "<cachename>:<base64pubkey>" ];
+  extra-substituters = [ "http://netcache:5000" ];
+  extra-trusted-public-keys = [ "<cachename>:<base64pubkey>" ];
 };
 ```
 
 ## Hetzner (NixOS VPS, Hetzner Cloud ARM)
 
-Replaces the Coolify server at `91.99.52.144` (`aarch64-linux`). Runs Stirling PDF behind
-Caddy (`pdf.j4n.me`), Grafana Alloy, and Tailscale. Config in `hosts/hetzner/`. The laptop
-cannot build `aarch64` closures, so installs and deploys build on the server.
+Caddy serves Tulsi and Stirling PDF. CI builds the system on ARM64 and tries to copy the closure over Tailscale. If the copy fails, comin builds on the server.
 
 ### Install (wipes the disk)
 
@@ -148,8 +168,7 @@ ssh hetzner tailscale up
 
 ### Deploy
 
-Deploys are automatic. A push to `main` runs `.github/workflows/deploy.yml`, which builds the
-hetzner system on an arm64 runner and fast-forwards the `deploy` branch. comin on the server
+The workflow skips pushes to `main` that change only laptop paths listed in `.github/workflows/deploy.yml`. Shared inputs, server changes and unknown paths still trigger it. CI evaluates Netcache, builds Hetzner and fast-forwards the `deploy` branch. comin on the server
 (`hosts/hetzner/deploy.nix`) polls `deploy` every 60 s, builds, and switches. A Tulsi push
 that passes its CI pins itself in `flake.lock` here (Tulsi's `deploy.yml`), which starts the
 same pipeline. comin's metrics go to Grafana (`job="comin"`).
@@ -168,88 +187,14 @@ deploy .#hetzner   # remoteBuild: the server builds its own closure
 
 Tulsi runs on `127.0.0.1:8081`, separate from Stirling PDF. Set a **proxied** Cloudflare A record for `tulsi.j4n.me` and use **Full (strict)** TLS. Caddy rejects direct requests to the Tulsi vhost and passes the client address from Cloudflare to Tulsi. Confirm that origin certificate issuance works and that direct HTTPS requests to the origin are rejected before relying on the site. Keep the [Cloudflare source ranges](https://www.cloudflare.com/ips/) in `hosts/hetzner/tulsi.nix` current.
 
-Publish the Tulsi revision that includes its NixOS module and `init-admin` before running `nix flake update tulsi`. Keep Tulsi's own nixpkgs pin; the host's stable Go is too old. The remote builder must be able to fetch the private Tulsi input. For local evaluation before publication, pass `--override-input tulsi git+file:///home/j4n-r/dev/tulsi --no-write-lock-file`.
+Publish the Tulsi revision before running `nix flake update tulsi`. The remote builder must be able to fetch the private Tulsi input. For local evaluation before publication, pass `--override-input tulsi git+file:///home/j4n-r/dev/tulsi --no-write-lock-file`.
 
 Edit `hosts/hetzner/secrets.yaml` with SOPS. Add two multiline dotenv values and extend the existing Alloy dotenv value:
 
 - `tulsi.env`: `SECRET_KEY` (32 random bytes, base64), `YOUTUBE_API_KEY`, and `BASE_URL`, `MODEL`, and `API_KEY` for each of the prefixes `AI`, `AI_DECISION`, `AI_IMAGE`, `AI_VISION`, and `AI_VIDEO` (for example, `AI_BASE_URL`). Keep the same `SECRET_KEY` on restore so Tulsi can read the AI keys stored in SQLite.
 - `tulsi-litestream.env`: `LITESTREAM_BUCKET`, `LITESTREAM_ENDPOINT` (for example `https://fsn1.your-objectstorage.com`), `LITESTREAM_REGION` (for example `fsn1`), `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`. Use credentials dedicated to this backup and a fresh `tulsi/hetzner` prefix.
-- `alloy.env`: add `TULSI_OTLP_ENDPOINT` (Grafana Cloud OTLP gateway base URL, including `/otlp`), `TULSI_OTLP_USERNAME`, and `TULSI_OTLP_API_KEY` (token with `metrics:write` and `traces:write`). Alloy receives Tulsi metrics and traces on loopback; Tulsi logs still go through the journal to Loki.
+- `alloy.env`: add `TULSI_OTLP_ENDPOINT` (Grafana Cloud OTLP gateway base URL, including `/otlp`), `TULSI_OTLP_USERNAME`, and `TULSI_OTLP_API_KEY` (token with `metrics:write`, `traces:write` and `logs:write`). Alloy receives Tulsi metrics, traces and logs on loopback. The journal also captures startup messages and panics.
 
 For an intentionally fresh first deployment only, set `TULSI_ALLOW_EMPTY_DB=1` in `tulsi-litestream.env`. Without it, an absent database and missing replica block startup rather than silently starting empty. Build the native ARM64 closure before activation, then check `tulsi.service`, `tulsi-restore.service`, `tulsi-litestream.service`, and `alloy.service`. Run `sudo tulsi-init-admin jan` and confirm login.
 
 Once Litestream has replicated, restore into a **separate** file and check `PRAGMA integrity_check;` and that the test account is present. Use the Litestream executable and config shown by `systemctl cat tulsi-litestream` with the same `EnvironmentFile`, but run `restore -config CONFIG -o NEW_FILE /var/lib/tulsi/tulsi.db`. Test against the actual bucket and remove `TULSI_ALLOW_EMPTY_DB=1` before adding real data. On disaster recovery, confirm the restored data instead of initializing a new admin. NixOS rollback does not roll back SQLite.
-
-## Overview
-
-```
-.
-├── color-schemes
-│   └── rose-pine.yaml
-├── flake.lock
-├── flake.nix
-├── home
-│   ├── base
-│   │   ├── btop.nix
-│   │   ├── cmd.nix
-│   │   ├── default.nix
-│   │   ├── direnv.nix
-│   │   ├── fish.nix
-│   │   ├── fonts.nix
-│   │   ├── ghostty.nix
-│   │   ├── spell-check.nix
-│   │   ├── ssh.nix
-│   │   ├── starship.nix
-│   │   ├── zathura.nix
-│   │   └── zellij.nix
-│   └── linux
-│       ├── chromium.nix
-│       ├── default.nix
-│       ├── desktop_entries.nix
-│       ├── dunst.nix
-│       ├── gtk.nix
-│       ├── hypr
-│       │   ├── hypridle.nix
-│       │   ├── hyprland.nix
-│       │   └── hyprlock.nix
-│       ├── rofi
-│       │   ├── rofi.nix
-│       │   └── rofiTheme
-│       └── waybar
-│           ├── modules
-│           │   └── spotify.sh
-│           ├── rose-pine.css
-│           ├── style.css
-│           └── waybar.nix
-├── hosts
-│   ├── j4n-r-hmb
-│   │   ├── default.nix
-│   │   ├── hardware-configuration.nix
-│   │   └── home.nix
-│   ├── j4n-r-tp6
-│   │   ├── default.nix
-│   │   ├── hardware-configuration.nix
-│   │   └── home.nix
-│   └── netcache
-│       ├── default.nix
-│       ├── disk-config.nix
-│       └── secrets.yaml        # encrypted (sops)
-├── icons
-│   └── ...
-├── modules
-│   ├── base.nix
-│   ├── dev.nix
-│   └── nixos
-│       ├── base.nix
-│       ├── desktop.nix
-│       ├── insecure.nix
-│       └── unstable.nix
-├── scripts
-│   └── linux
-│       └── ...
-├── shells
-│   └── ...
-├── wallpapers
-│   └── ...
-└── .sops.yaml                  # sops creation rules (public keys only, safe to commit)
-```
