@@ -60,6 +60,7 @@
 
   programs.lazygit = {
     enable = true;
+    package = null; # Both laptops install lazygit through modules/dev.nix.
     settings = {
       git = {
         paging = {
@@ -108,5 +109,4 @@
   };
 
   home.stateVersion = "24.11";
-  programs.home-manager.enable = true;
 }

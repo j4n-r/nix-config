@@ -21,21 +21,16 @@
     )
     zigpkgs.master
     qemu
-    quickemu
 
     pkg-config
     nodejs
-    semgrep
     devenv
-    btop
     tokei
     comrak
 
     gcc
-    gdb
     clang
     libclang
-    gnumake
     llvm
     lld
     cmake
@@ -44,18 +39,11 @@
     jujutsu
 
     pandoc
-    go-grip
 
     nixd
     nixfmt
-    alejandra
 
     deploy-rs
-
-    ocaml
-    dune_3
-
-    ydotool
 
     basedpyright
     uv
@@ -71,22 +59,13 @@
 
     lazygit
     tree-sitter
-    prettier
 
     go
     gopls
-    delve
-    gdlv
 
     openssl
-    pkg-config
 
-    # lsp & formatter
-    nil # nix lsp
     lua-language-server # Neovim config
-    nixfmt
-    nixfmt-tree
-    nix-index
 
     typst
     tinymist

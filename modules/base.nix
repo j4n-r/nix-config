@@ -33,16 +33,9 @@
     mv -f "$1" "$1.backup"
   ''}";
   environment.systemPackages = with pkgs; [
-    home-manager
     neovim
     vim
-    fish
-    fishPlugins.bass
-    fish
-    git
     tldr
-    starship
-    zellij
     bat
     fzf
     rclone
@@ -52,26 +45,18 @@
 
     gh
 
-    acpi
-
     zip
     unzip
     xz
-    btop
     ripgrep
     fd
-    eza
-    zoxide
-    xh
     dust
-    dua
 
     wget
     curl
     nmap
     perf
     flamegraph
-    lazydocker
 
     proton-vpn-cli
 
@@ -85,7 +70,5 @@
     tree
     man-pages
     man-pages-posix
-    liburing
-    #linux-manual
   ];
 }

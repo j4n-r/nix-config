@@ -43,10 +43,6 @@
     usbmon.enable = true;
   };
 
-  programs.qgroundcontrol.enable = true;
-  # optional if you’ll use serial radios / autopilots later:
-  services.udev.packages = [ pkgs.qgroundcontrol ];
-
   services.flatpak.enable = true;
 
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
@@ -63,52 +59,18 @@
   programs.droidcam.enable = true;
 
   environment.systemPackages = with pkgs; [
-    xhost
-    xdg-desktop-portal-hyprland
-    xdg-desktop-portal-gtk
-    discord-ptb
     networkmanagerapplet
-    ghostty
-    appimage-run
     remmina
-    #rustdesk
-    bruno
-    # yaak 2025.6.1 fails to build on nixos-26.05 (wasm-pack finds no .wasm)
-    # and isn't cached; re-enable once it is.
-    #yaak
-    seadrive-gui
 
     stirling-pdf-desktop
-    # nixpkgs electron 43.8.3 renders an empty window (NixOS/nixpkgs#578970).
-    # Electron 44 avoids it without relying on the end-of-life Electron 42.
-    (obsidian.override { electron = electron_44; })
-    marktext
+    obsidian
     xwayland-satellite
-    pwvucontrol
-    playerctl # used for spotify scripts
-    rofi
     wl-clipboard
-    waybar
     libnotify
     thunar
-    vial
-
-    gtk3
-    gtk4
-    nwg-look
-    brightnessctl
 
     spotify
-    zathura
-
     vlc
-
-    bitwarden-cli
-
-    usbutils
-
-    texlive.combined.scheme-full
-    prismlauncher
     mcpelauncher-ui-qt
   ];
 }

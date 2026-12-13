@@ -33,6 +33,7 @@
   };
   home.keyboard.options = [ "ctrl:ralt_rctrl" ];
   home.pointerCursor = {
+    enable = true;
     name = "BreezeX-RosePineDawn-Linux";
     package = pkgs.rose-pine-cursor;
     size = 32;
