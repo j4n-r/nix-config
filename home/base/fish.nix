@@ -3,7 +3,6 @@
 {
   programs.fish = {
     enable = true;
-    # use bash as login shell the switch to fish
     plugins = [
       {
         name = "bass";
@@ -20,13 +19,9 @@
       # Use Emacs bindings consistently across hosts.
       fish_default_key_bindings
 
-      #### disable greeeting message ####
       set -g fish_greeting
       alias cat="bat"
       alias copy="dms clipboard copy"
-
-
-
     '';
   };
 }

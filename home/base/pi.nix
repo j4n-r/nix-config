@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 
 {
   # Pi extensions installed manually on this machine (documentation only):
@@ -13,10 +13,8 @@
     ./pi-extensions/last-message-overlay.ts;
 
   # Pi discovers directory extensions through extensions/<name>/index.ts.
-  home.file.".pi/agent/extensions/subagent/index.ts".source =
-    ./pi-extensions/subagent/index.ts;
-  home.file.".pi/agent/extensions/subagent/agents.ts".source =
-    ./pi-extensions/subagent/agents.ts;
+  home.file.".pi/agent/extensions/subagent/index.ts".source = ./pi-extensions/subagent/index.ts;
+  home.file.".pi/agent/extensions/subagent/agents.ts".source = ./pi-extensions/subagent/agents.ts;
 
   # Agent definitions are discovered separately from the extension itself.
   home.file.".pi/agent/agents" = {

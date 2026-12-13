@@ -1,9 +1,18 @@
 { osConfig, ... }:
+let
+  dms =
+    args:
+    [
+      "dms"
+      "ipc"
+      "call"
+    ]
+    ++ args;
+in
 {
   programs.niri = {
     enable = true;
     package = osConfig.programs.niri.package;
-    settings.environment."NIXOS_OZONE_WL" = "1";
     settings = {
       config-notification.disable-failed = true;
       gestures.hot-corners = {
@@ -167,10 +176,6 @@
           };
         }
         {
-          matches = [ { app-id = "^org\\.wezfurlong\\.wezterm$"; } ];
-          default-column-width = { };
-        }
-        {
           matches = [ { app-id = "^org\\.gnome\\."; } ];
           draw-border-with-background = false;
           clip-to-geometry = true;
@@ -197,23 +202,9 @@
         }
         {
           matches = [
-            { app-id = "^org\\.wezfurlong\\.wezterm$"; }
-            { app-id = "Alacritty"; }
-            { app-id = "zen"; }
             { app-id = "com.mitchellh.ghostty"; }
-            { app-id = "kitty"; }
           ];
           draw-border-with-background = false;
-        }
-        {
-          matches = [
-            {
-              app-id = "firefox$";
-              title = "^Picture-in-Picture$";
-            }
-            { app-id = "zoom"; }
-          ];
-          open-floating = true;
         }
         {
           matches = [ { app-id = "org.quickshell$"; } ];
@@ -225,7 +216,7 @@
       # (user launches), so windows that agents open in the background, such as
       # test VMs, don't steal focus.
       debug.strict-new-window-focus-policy = true;
-     binds = {
+      binds = {
         "Super+Tab" = {
           repeat = false;
           action.toggle-overview = [ ];
@@ -233,90 +224,63 @@
         "Mod+Shift+Slash".action.show-hotkey-overlay = [ ];
         "Super+Space" = {
           hotkey-overlay.title = "Application Launcher";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "spotlight"
             "toggle"
           ];
         };
         "Super+V" = {
           hotkey-overlay.title = "Clipboard Manager";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "clipboard"
             "toggle"
           ];
         };
         "Super+M" = {
           hotkey-overlay.title = "Task Manager";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "processlist"
             "focusOrToggle"
           ];
         };
         "Super+Shift+Space" = {
           hotkey-overlay.title = "Power Menu: Toggle";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "powermenu"
             "toggle"
           ];
         };
         "Mod+Comma" = {
           hotkey-overlay.title = "Settings";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "settings"
             "focusOrToggle"
           ];
         };
         "Mod+Y" = {
           hotkey-overlay.title = "Browse Wallpapers";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "dankdash"
             "wallpaper"
           ];
         };
         "Mod+N" = {
           hotkey-overlay.title = "Notification Center";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "notifications"
             "toggle"
           ];
         };
         "Mod+Shift+N" = {
           hotkey-overlay.title = "Notepad";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "notepad"
             "toggle"
           ];
         };
         "Super+X" = {
           hotkey-overlay.title = "Lock Screen";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "lock"
             "lock"
           ];
@@ -324,20 +288,14 @@
         "Mod+Shift+E".action.quit = [ ];
         "Ctrl+Alt+Delete" = {
           hotkey-overlay.title = "Task Manager";
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "processlist"
             "focusOrToggle"
           ];
         };
         "XF86AudioRaiseVolume" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "audio"
             "increment"
             "3"
@@ -345,10 +303,7 @@
         };
         "XF86AudioLowerVolume" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "audio"
             "decrement"
             "3"
@@ -356,70 +311,49 @@
         };
         "XF86AudioMute" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "audio"
             "mute"
           ];
         };
         "XF86AudioMicMute" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "audio"
             "micmute"
           ];
         };
         "XF86AudioPause" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "mpris"
             "playPause"
           ];
         };
         "XF86AudioPlay" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "mpris"
             "playPause"
           ];
         };
         "XF86AudioPrev" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "mpris"
             "previous"
           ];
         };
         "XF86AudioNext" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "mpris"
             "next"
           ];
         };
         "XF86MonBrightnessUp" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "brightness"
             "increment"
             "5"
@@ -428,10 +362,7 @@
         };
         "XF86MonBrightnessDown" = {
           allow-when-locked = true;
-          action.spawn = [
-            "dms"
-            "ipc"
-            "call"
+          action.spawn = dms [
             "brightness"
             "decrement"
             "5"
@@ -537,9 +468,9 @@
         "Mod+Shift+9".action.move-column-to-workspace = 9;
         "Mod+BracketLeft".action.consume-or-expel-window-left = [ ];
         "Mod+BracketRight".action.consume-or-expel-window-right = [ ];
-         "Mod+Period".action.expel-window-from-column = [ ];
-         "Mod+F".action.switch-preset-column-width = [ ];
-         "Mod+R".action.switch-preset-column-width = [ ];
+        "Mod+Period".action.expel-window-from-column = [ ];
+        "Mod+F".action.switch-preset-column-width = [ ];
+        "Mod+R".action.switch-preset-column-width = [ ];
         "Mod+Shift+R".action.switch-preset-window-height = [ ];
         "Mod+Ctrl+R".action.reset-window-height = [ ];
         "Mod+Ctrl+F".action.expand-column-to-available-width = [ ];

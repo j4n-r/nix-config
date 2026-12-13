@@ -1,6 +1,5 @@
 {
   pkgs,
-  config,
   ...
 }:
 
@@ -14,8 +13,8 @@
     ./niri.nix
   ];
 
-  # not changed to use EurKey layout for now (use AltGr to write umlaut (altgr + 5 for €) 
-  home.file."${config.home.homeDirectory}/.config/xkb/symbols/umlauteKeymap" = {
+  # Caps Lock selects the umlauts because Right Alt is mapped to Ctrl.
+  xdg.configFile."xkb/symbols/umlauteKeymap" = {
     enable = true;
     text = ''
       default partial alphanumeric_keys
@@ -40,7 +39,4 @@
     gtk.enable = true;
     x11.enable = true;
   };
-
-  home.packages = with pkgs; [
-  ];
 }

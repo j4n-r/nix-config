@@ -1,11 +1,4 @@
 {
-  pkgs,
-  config,
-  ...
-}:
-
-{
-
   home.sessionVariables.AMP_DISABLE_AMP_COAUTHOR_TRAILER = "1";
 
   imports = [
@@ -22,7 +15,5 @@
     ./direnv.nix
     ./cmd.nix
     ./spell-check.nix
-    ./pi.nix
   ];
-
 }
