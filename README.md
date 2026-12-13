@@ -89,8 +89,6 @@ ssh root@netcache $"nix store sign --key-file /run/secrets/harmonia -r ($out)"
 ├── README.md
 ├── scripts/
 │   └── linux/
-│       ├── alternate_quotes.sh
-│       ├── amp-desktop-diag.sh
 │       └── copy_bitwarden_pub_ssh.sh
 ├── secrets/
 │   ├── git-signing-key.yaml
