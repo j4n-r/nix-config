@@ -6,6 +6,22 @@ name: Deploy hetzner
 on:
   push:
     branches: [main]
+    # Unknown paths and shared inputs still trigger the server checks.
+    paths-ignore:
+      - 'home/**'
+      - 'hosts/j4n-r-hmb/**'
+      - 'hosts/j4n-r-tp6/**'
+      - 'modules/base.nix'
+      - 'modules/dev.nix'
+      - 'modules/laptop.nix'
+      - 'modules/nixos/ai.nix'
+      - 'modules/nixos/base.nix'
+      - 'modules/nixos/desktop.nix'
+      - 'modules/nixos/git-signing.nix'
+      - 'color-schemes/**'
+      - 'icons/**'
+      - 'wallpapers/**'
+      - 'scripts/linux/**'
   workflow_dispatch:
 
 concurrency:
