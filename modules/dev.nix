@@ -1,15 +1,17 @@
-{
-  pkgs,
-  inputs,
-  ...
-}:
+{ pkgs, unstable, ... }:
 {
   nixpkgs.config.android_sdk.accept_license = true;
 
-  environment.systemPackages = with pkgs; [
-    cachix
+  environment.systemPackages = [
+    pkgs.cachix
+    pkgs.devenv
+    pkgs.deploy-rs
+    pkgs.nixd
+    pkgs.nixfmt
+
+    unstable.zed-editor
     (
-      (emacs-unstable.override {
+      (pkgs.emacs-unstable.override {
         withNativeCompilation = true;
       }).pkgs.withPackages
         (epkgs: [
@@ -19,58 +21,50 @@
           epkgs.lsp-grammarly
         ])
     )
-    zigpkgs.master
-    qemu
+    pkgs.tree-sitter
+    pkgs.lua-language-server
+    pkgs.lazygit
+    pkgs.jujutsu
+    pkgs.tokei
+    pkgs.qemu
+    pkgs.postgresql_17
 
-    pkg-config
-    nodejs
-    devenv
-    tokei
-    comrak
+    pkgs.pkg-config
+    pkgs.openssl
+    pkgs.gcc
+    pkgs.clang
+    pkgs.libclang
+    pkgs.llvm
+    pkgs.lld
+    pkgs.cmake
+    pkgs.ninja
 
-    gcc
-    clang
-    libclang
-    llvm
-    lld
-    cmake
-    ninja
+    pkgs.zigpkgs.master
+    pkgs.rocpkgs.nightly
+    pkgs.nodejs
+    unstable.typescript
+    pkgs.go
+    pkgs.gopls
 
-    jujutsu
+    unstable.cargo
+    unstable.rustc
+    unstable.rustfmt
+    unstable.rust-analyzer
+    unstable.clippy
 
-    pandoc
+    pkgs.basedpyright
+    pkgs.uv
+    (pkgs.python3.withPackages (py: [
+      py.pandas
+      py.ruff
+      py.numpy
+      py.requests
+      py.debugpy
+    ]))
 
-    nixd
-    nixfmt
-
-    deploy-rs
-
-    basedpyright
-    uv
-    (python3.withPackages (
-      python-pkgs: with python-pkgs; [
-        pandas
-        ruff
-        numpy
-        requests
-        debugpy
-      ]
-    ))
-
-    lazygit
-    tree-sitter
-
-    go
-    gopls
-
-    openssl
-
-    lua-language-server # Neovim config
-
-    typst
-    tinymist
-    postgresql_17
-
+    pkgs.comrak
+    pkgs.pandoc
+    pkgs.typst
+    pkgs.tinymist
   ];
-
 }

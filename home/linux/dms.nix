@@ -1,15 +1,8 @@
 {
   pkgs,
-  inputs,
   config,
   ...
 }:
-let
-  unstable = import inputs.nixpkgs-unstable {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
-in
 {
 
   # The homeAssistantMonitor plugin imports QtWebSockets, which the dms wrapper

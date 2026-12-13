@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  pkgs,
+  unstable,
+  ...
+}:
 
 {
   imports = [ inputs.niri.nixosModules.binary-cache ];
@@ -58,19 +63,23 @@
   };
   programs.droidcam.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    networkmanagerapplet
-    remmina
+  environment.systemPackages = [
+    pkgs.networkmanagerapplet
+    pkgs.xwayland-satellite
+    pkgs.wl-clipboard
+    pkgs.libnotify
+    pkgs.thunar
 
-    stirling-pdf-desktop
-    obsidian
-    xwayland-satellite
-    wl-clipboard
-    libnotify
-    thunar
+    pkgs.remmina
+    unstable.bitwarden-desktop
+    unstable.protonmail-desktop
+    unstable.proton-vpn
+    pkgs.stirling-pdf-desktop
+    pkgs.obsidian
+    unstable.zotero
 
-    spotify
-    vlc
-    mcpelauncher-ui-qt
+    pkgs.spotify
+    pkgs.vlc
+    pkgs.mcpelauncher-ui-qt
   ];
 }

@@ -7,9 +7,15 @@
     ./nixos/git-signing.nix
     inputs.nix-private.nixosModules.arrivo-grafana-mcp
     ./nixos/base.nix
-    ./nixos/unstable.nix
+    ./nixos/ai.nix
     inputs.dank-greeter.nixosModules.default
   ];
+
+  _module.args.unstable = import inputs.nixpkgs-unstable {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+    config.permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
+  };
 
   nixpkgs.overlays = [
     inputs.emacs-overlay.overlays.default
