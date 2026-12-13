@@ -1,10 +1,5 @@
 { inputs, pkgs, ... }:
 
-let
-  opencode2 =
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
-in
-
 {
   imports = [
     ./hardware-configuration.nix
@@ -39,16 +34,16 @@ in
   virtualisation.docker.enable = true;
 
   # udev rules for vial
-services.udev.extraRules = ''
-  # beekeeb Piantor Pro / Vial
-  KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="beeb", ATTRS{idProduct}=="0002", MODE="0660", GROUP="users", TAG+="uaccess"
+  services.udev.extraRules = ''
+    # beekeeb Piantor Pro / Vial
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="beeb", ATTRS{idProduct}=="0002", MODE="0660", GROUP="users", TAG+="uaccess"
 
-  # Beekeeb Toucan2 / ZMK Studio
-  SUBSYSTEM=="tty", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", MODE="0660", TAG+="uaccess"
+    # Beekeeb Toucan2 / ZMK Studio
+    SUBSYSTEM=="tty", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", MODE="0660", TAG+="uaccess"
 
-  # The Realtek Bluetooth adapter drops BLE HID connections after autosuspend.
-  ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1358", ATTR{idProduct}=="c123", TEST=="power/control", ATTR{power/control}="on"
-'';
+    # The Realtek Bluetooth adapter drops BLE HID connections after autosuspend.
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1358", ATTR{idProduct}=="c123", TEST=="power/control", ATTR{power/control}="on"
+  '';
 
   networking.hostName = "j4n-r-hmb";
 
@@ -59,8 +54,6 @@ services.udev.extraRules = ''
     HandleLidSwitchDocked = "ignore";
   };
 
-  # Keep the OpenCode server reachable: disallow systemd sleep states even if
-  # a desktop app explicitly requests one. Shutdown/reboot remain available.
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";
     AllowHibernation = "no";
@@ -68,34 +61,8 @@ services.udev.extraRules = ''
     AllowSuspendThenHibernate = "no";
   };
 
-  # Only reachable over the Tailscale interface, not the LAN.
+  # Sunshine is reachable over Tailscale without opening ports on public Wi-Fi.
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
-
-  systemd.services.opencode-server = {
-    description = "OpenCode server";
-
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-
-    serviceConfig = {
-      User = "j4n-r";
-      WorkingDirectory = "/home/j4n-r";
-      Environment = [
-        "HOME=/home/j4n-r"
-        "USER=j4n-r"
-        "LOGNAME=j4n-r"
-        "PATH=/run/current-system/sw/bin:/home/j4n-r/.nix-profile/bin"
-      ];
-
-      ExecStart = "${opencode2}/bin/opencode2 serve --service --hostname 0.0.0.0 --port 4096";
-
-      Restart = "always";
-      RestartSec = "5s";
-    };
-  };
-
-  # services.getty.autologinUser = "j4n-r";
 
   services.xserver.xkb = {
     layout = "us";
@@ -108,12 +75,6 @@ services.udev.extraRules = ''
     configHome = "/home/j4n-r";
   };
 
-  # boot.kernelModules = [
-  #   "i2c-dev"
-  #   "i2c-piix4"
-  #   "ddcci"
-  # ];
-
   # used for ddcutils
   hardware.i2c.enable = true;
 
@@ -124,11 +85,11 @@ services.udev.extraRules = ''
     ];
   };
 
-    services.sunshine = {
+  services.sunshine = {
     enable = true;
-    autoStart = true;  # optional: starts Sunshine automatically on login
+    autoStart = true;
     capSysAdmin = true;
-    openFirewall = true;
+    openFirewall = false;
   };
 
   users.users.j4n-r = {
@@ -144,11 +105,9 @@ services.udev.extraRules = ''
       "wireshark"
       "dialout"
     ];
-    packages = with pkgs; [ ];
   };
 
   nix.settings.trusted-users = [
-    "j4n-r"
     "root"
   ];
   system.stateVersion = "24.11";
