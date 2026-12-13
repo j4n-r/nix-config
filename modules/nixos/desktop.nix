@@ -50,6 +50,14 @@
 
   services.flatpak.enable = true;
 
+  programs.dux-files.enable = true;
+  services.gvfs.enable = true;
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "dev.duxlabs.files.desktop";
+    "text/markdown" = "dev.duxlabs.edit.desktop";
+    "text/x-markdown" = "dev.duxlabs.edit.desktop";
+  };
+
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.sessionVariables.EDITOR = "nvim";
   environment.sessionVariables.VISUAL = "nvim";
@@ -68,7 +76,9 @@
     pkgs.xwayland-satellite
     pkgs.wl-clipboard
     pkgs.libnotify
-    pkgs.thunar
+    (pkgs.callPackage ./dux-edit.nix {
+      duxQtBase = (inputs.dank-greeter.lib.buildGreeterPkgs pkgs).dux-qt-base;
+    })
 
     pkgs.remmina
     unstable.bitwarden-desktop

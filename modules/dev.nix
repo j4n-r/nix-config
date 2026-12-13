@@ -8,6 +8,9 @@
     pkgs.deploy-rs
     pkgs.nixd
     pkgs.nixfmt
+    pkgs.nix-output-monitor
+    pkgs.nix-tree
+    pkgs.nvd
 
     unstable.zed-editor
     (

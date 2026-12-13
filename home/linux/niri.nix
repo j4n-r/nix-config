@@ -194,7 +194,7 @@ in
             { app-id = "^gnome-calculator$"; }
             { app-id = "^galculator$"; }
             { app-id = "^blueman-manager$"; }
-            { app-id = "^org\\.gnome\\.Nautilus$"; }
+            { app-id = "^dev\\.duxlabs\\.files$"; }
             { app-id = "^steam$"; }
             { app-id = "^xdg-desktop-portal$"; }
           ];

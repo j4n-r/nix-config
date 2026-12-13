@@ -1,6 +1,6 @@
 {
   pkgs,
-  lib,
+  config,
   ...
 }:
 {
@@ -43,10 +43,10 @@
     ];
   };
 
-  nix.gc = {
-    automatic = lib.mkDefault true;
-    options = lib.mkDefault "--delete-older-than 7d";
-  };
+  nix.gc.automatic = true;
+  systemd.services.nix-gc.preStart = ''
+    ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +10
+  '';
 
   i18n.defaultLocale = "en_US.UTF-8";
 

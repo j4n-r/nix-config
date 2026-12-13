@@ -52,6 +52,14 @@
       init = {
         defaultBranch = "main";
       };
+      fetch.prune = true;
+      rebase.autoSquash = true;
+      merge.conflictStyle = "zdiff3";
+      diff.algorithm = "histogram";
+      rerere = {
+        enabled = true;
+        autoUpdate = false;
+      };
       # Public half of /run/secrets/git-signing-key, so git can verify signatures.
       gpg.ssh.allowedSignersFile = toString (
         pkgs.writeText "git-allowed-signers" ''

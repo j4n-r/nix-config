@@ -43,6 +43,7 @@
   };
 
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
   swapDevices = [
     {
@@ -52,6 +53,12 @@
   ];
   powerManagement.enable = true;
   services.power-profiles-daemon.enable = true;
+  services.fwupd.enable = true;
+  services.printing.enable = true;
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+  };
   virtualisation.docker.enable = true;
   hardware.i2c.enable = true;
   hardware.graphics = {
