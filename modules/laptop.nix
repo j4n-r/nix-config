@@ -1,0 +1,76 @@
+{ inputs, pkgs, ... }:
+{
+  imports = [
+    ./base.nix
+    ./dev.nix
+    ./nixos/desktop.nix
+    ./nixos/git-signing.nix
+    inputs.nix-private.nixosModules.arrivo-grafana-mcp
+    ./nixos/base.nix
+    ./nixos/unstable.nix
+    inputs.dank-greeter.nixosModules.default
+  ];
+
+  nixpkgs.overlays = [
+    inputs.emacs-overlay.overlays.default
+    inputs.zig-overlay.overlays.default
+    inputs.roc-overlay.overlays.default
+  ];
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    extraSpecialArgs = { inherit inputs; };
+    users.j4n-r = {
+      imports = [
+        ../home/linux
+        ../home/base
+      ];
+      home.stateVersion = "24.11";
+    };
+    sharedModules = [
+      inputs.dms.homeModules.dank-material-shell
+      inputs.dms-plugin-registry.nixosModules.default
+      inputs.dms.homeModules.niri
+      inputs.niri.homeModules.niri
+    ];
+  };
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 32 * 1024;
+    }
+  ];
+  powerManagement.enable = true;
+  services.power-profiles-daemon.enable = true;
+  virtualisation.docker.enable = true;
+  hardware.i2c.enable = true;
+  hardware.graphics = {
+    enable = true;
+    extraPackages = [ pkgs.mesa ];
+  };
+  services.xserver.xkb.layout = "us";
+  programs.dms-greeter = {
+    enable = true;
+    compositor.name = "niri";
+    configHome = "/home/j4n-r";
+  };
+
+  users.users.j4n-r = {
+    isNormalUser = true;
+    description = "Jan Rueggeberg";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "i2c"
+      "docker"
+      "wireshark"
+      "dialout"
+    ];
+  };
+  environment.sessionVariables.SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+  system.stateVersion = "24.11";
+}

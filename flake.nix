@@ -60,9 +60,8 @@
     };
     # Private modules (work hosts and endpoints); fetching it needs SSH access to GitHub.
     nix-private.url = "git+ssh://git@github.com/j4n-r/nix-private";
-    # Keep Tulsi's own nixpkgs pin: it needs a newer Go than NixOS 26.05 provides.
+    # Tulsi pins its own Go toolchain through nixpkgs.
     tulsi.url = "git+ssh://git@github.com/j4n-r/tulsi.git";
-    # Tracks imputnet/helium-linux releases via CI; `nix flake update` bumps Helium
     helium = {
       url = "github:amaanq/helium-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,98 +72,30 @@
       self,
       nixpkgs,
       home-manager,
-      emacs-overlay,
-      zig-overlay,
       sops-nix,
       deploy-rs,
-      roc-overlay,
       ...
     }:
+    let
+      mkLaptop =
+        host:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [
+            host
+            ./modules/laptop.nix
+            home-manager.nixosModules.home-manager
+            sops-nix.nixosModules.sops
+          ];
+        };
+    in
     {
-      nixosConfigurations = {
-        j4n-r-hmb = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./hosts/j4n-r-hmb
-            ./modules/base.nix
-            ./modules/dev.nix
-            ./modules/nixos/desktop.nix
-            ./modules/nixos/git-signing.nix
-            # Grafana MCP for Amp, with its token from sops (private nix-private repo).
-            inputs.nix-private.nixosModules.arrivo-grafana-mcp
-            ./modules/nixos/base.nix
-            ./modules/nixos/unstable.nix
-            ./modules/nixos/insecure.nix
-            home-manager.nixosModules.home-manager
-            sops-nix.nixosModules.sops
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = {
-                  inherit inputs;
-                };
-                users.j4n-r = import ./hosts/j4n-r-hmb/home.nix;
-                sharedModules = [
-                  inputs.dms.homeModules.dank-material-shell
-                  inputs.dms-plugin-registry.nixosModules.default
-                  inputs.dms.homeModules.niri
-                  inputs.niri.homeModules.niri
-                ];
-              };
-            }
-            {
-              nixpkgs.overlays = [
-                emacs-overlay.overlays.default
-                zig-overlay.overlays.default
-                roc-overlay.overlays.default
-              ];
-            }
-          ];
-        };
-        j4n-r-tp6 = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./hosts/j4n-r-tp6
-            ./modules/base.nix
-            ./modules/dev.nix
-            ./modules/nixos/desktop.nix
-            ./modules/nixos/git-signing.nix
-            # Grafana MCP for Amp, with its token from sops (private nix-private repo).
-            inputs.nix-private.nixosModules.arrivo-grafana-mcp
-            ./modules/nixos/base.nix
-            ./modules/nixos/unstable.nix
-            ./modules/nixos/insecure.nix
-            home-manager.nixosModules.home-manager
-            sops-nix.nixosModules.sops
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = {
-                  inherit inputs;
-                };
-                users.j4n-r = import ./hosts/j4n-r-tp6/home.nix;
-                sharedModules = [
-                  inputs.dms.homeModules.dank-material-shell
-                  inputs.dms-plugin-registry.nixosModules.default
-                  inputs.dms.homeModules.niri
-                  inputs.niri.homeModules.niri
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
 
-                ];
-              };
-            }
-            ({
-              nixpkgs.overlays = [
-                emacs-overlay.overlays.default
-                zig-overlay.overlays.default
-                roc-overlay.overlays.default
-              ];
-            })
-          ];
-        };
+      nixosConfigurations = {
+        j4n-r-hmb = mkLaptop ./hosts/j4n-r-hmb;
+        j4n-r-tp6 = mkLaptop ./hosts/j4n-r-tp6;
         netcache = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };

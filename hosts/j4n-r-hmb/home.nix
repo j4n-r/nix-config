@@ -1,9 +1,4 @@
-{ ... }:
-
 {
-  home.username = "j4n-r";
-  home.homeDirectory = "/home/j4n-r";
-
   # Pin only Hex to the laptop's digital mic; every other app keeps the system
   # default input (the AirPods for calls). Hex records through PipeWire's ALSA
   # plugin, which sends the stream to PIPEWIRE_NODE instead of the default.
@@ -46,37 +41,6 @@
     ]
   '';
 
-  # delta: syntax-highlighting diff pager (used by git diff and lazygit)
-  programs.delta = {
-    enable = true;
-    enableGitIntegration = true;
-    options = {
-      # keep plain; lazygit passes its own flags ("delta --dark --paging=never")
-      navigate = true;
-      line-numbers = true;
-      side-by-side = true;
-    };
-  };
-
-  programs.lazygit = {
-    enable = true;
-    package = null; # Both laptops install lazygit through modules/dev.nix.
-    settings = {
-      git = {
-        paging = {
-          colorArg = "always";
-          pager = "delta --dark --paging=never --side-by-side=false";
-        };
-        diffContextSize = 6;
-      };
-    };
-  };
-
-  imports = [
-    ../../home/linux
-    ../../home/base
-  ];
-
   # Headless Amp runner so threads can be started on this PC from ampcode.com
   # and the iOS app. Starts at boot (user lingering is enabled in default.nix).
   systemd.user.services.amp-runner = {
@@ -107,6 +71,4 @@
     };
     Install.WantedBy = [ "default.target" ];
   };
-
-  home.stateVersion = "24.11";
 }
