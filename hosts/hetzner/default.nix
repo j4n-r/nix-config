@@ -44,12 +44,7 @@
     };
   };
 
-  sops = {
-    defaultSopsFile = ./secrets.yaml;
-    secrets."alloy.env" = {
-      restartUnits = [ "alloy.service" ];
-    };
-  };
+  sops.defaultSopsFile = ./secrets.yaml;
 
   services.stirling-pdf = {
     enable = true;

@@ -61,9 +61,6 @@
     secrets."harmonia" = {
       restartUnits = [ "harmonia.service" ];
     };
-    secrets."alloy.env" = {
-      restartUnits = [ "alloy.service" ];
-    };
   };
 
   services.harmonia.cache = {

@@ -21,9 +21,10 @@ in
     '')
   ];
 
+  sops.secrets."alloy.env".restartUnits = [ "alloy.service" ];
   services.alloy = {
     enable = true;
-    environmentFile = "/run/secrets/alloy.env";
+    environmentFile = config.sops.secrets."alloy.env".path;
     extraFlags = [
       "--disable-reporting"
     ];
