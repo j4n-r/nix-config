@@ -1,4 +1,15 @@
+{ inputs, lib, ... }:
+
 {
+  imports = [ inputs.rex.homeManagerModules.default ];
+
+  services.rex = {
+    enable = true;
+    tailscale.enable = true;
+  };
+  # With lingering, the default target starts at boot, before desktop login.
+  systemd.user.services.rex.Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
+
   # Pin only Hex to the laptop's digital mic; every other app keeps the system
   # default input (the AirPods for calls). Hex records through PipeWire's ALSA
   # plugin, which sends the stream to PIPEWIRE_NODE instead of the default.
@@ -68,6 +79,28 @@
       ];
       Restart = "always";
       RestartSec = 10;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
+  # Shared OpenCode background server for local CLI/desktop and remote access
+  # over Tailscale. Starts at boot (user lingering is enabled in default.nix).
+  systemd.user.services.opencode-server = {
+    Unit = {
+      Description = "OpenCode server";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+    };
+    Service = {
+      WorkingDirectory = "%h";
+      ExecStart = "/run/current-system/sw/bin/opencode serve --service --hostname 0.0.0.0 --port 4096";
+      # User services get a minimal PATH; give sessions the same tools as a login shell.
+      Environment = [
+        "PATH=/run/wrappers/bin:%h/.nix-profile/bin:/etc/profiles/per-user/j4n-r/bin:/run/current-system/sw/bin"
+        "SSH_AUTH_SOCK=%h/.bitwarden-ssh-agent.sock"
+      ];
+      Restart = "always";
+      RestartSec = 5;
     };
     Install.WantedBy = [ "default.target" ];
   };

@@ -1,9 +1,12 @@
 {
   imports = [ ./hardware-configuration.nix ];
-  home-manager.users.j4n-r.imports = [ ./home.nix ];
+  home-manager.users.j4n-r.imports = [
+    ./home.nix
+    ./opencode-rune.nix
+  ];
   networking.hostName = "j4n-r-hmb";
 
-  # Start the Amp runner at boot without waiting for a login.
+  # Start background user services (Amp runner, OpenCode server) at boot without waiting for a login.
   users.users.j4n-r.linger = true;
 
   boot = {
@@ -42,7 +45,7 @@
     AllowSuspendThenHibernate = "no";
   };
 
-  # Sunshine is reachable over Tailscale without opening ports on public Wi-Fi.
+  # Sunshine and the OpenCode server are reachable over Tailscale without opening ports on public Wi-Fi.
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   services.sunshine = {
