@@ -78,6 +78,8 @@
       github = {
         user = "j4n-r";
       };
+      # Repos cloned over HTTPS push over SSH with this laptop's GitHub key.
+      url."git@github.com:".pushInsteadOf = "https://github.com/";
     };
   };
 }

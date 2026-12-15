@@ -26,3 +26,7 @@ creation_rules:
       - age:
         - *jan
         - *hetzner
+  - path_regex: secrets/github-ssh-keys\.yaml$
+    key_groups:
+      - age:
+        - *jan

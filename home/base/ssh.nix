@@ -27,6 +27,12 @@
     };
     extraConfig = ''
       Include /etc/ssh/ssh_config.d/*.conf
+      # This laptop's own key from sops (modules/nixos/github-ssh.nix), not
+      # Bitwarden, so pushes work unattended and without approval prompts.
+      Host github.com
+         IdentityFile /run/secrets/github-ssh-key
+         IdentitiesOnly yes
+         IdentityAgent none
       Host 100.94.200.120
          IdentityFile ~/.ssh/Forgejo.pub
          IdentityFile ~/.ssh/ssh_j4n-rpi5.pub
