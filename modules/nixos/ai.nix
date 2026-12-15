@@ -14,6 +14,7 @@ in
     agents.claude-code
     agents.claude-desktop
     agents.antigravity-cli
+    agents.codex
     unstable.opencode
     unstable.opencode-desktop
   ];
