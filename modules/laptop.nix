@@ -5,6 +5,7 @@
     ./dev.nix
     ./nixos/desktop.nix
     ./nixos/git-signing.nix
+    ./nixos/herdr-core.nix
     inputs.nix-private.nixosModules.arrivo-grafana-mcp
     ./nixos/base.nix
     ./nixos/ai.nix
