@@ -1,15 +1,22 @@
-{ ... }:
+{ pkgs, ... }:
 {
+  home.packages = [ pkgs.jj-starship ];
+
   programs.starship = {
     enable = true;
     enableFishIntegration = true;
 
     settings = {
-      aws.symbol = "  ";
+      aws.disabled = true;
       buf.symbol = " ";
       c.symbol = " ";
       conda.symbol = " ";
       crystal.symbol = " ";
+      custom.jj = {
+        when = "jj-starship detect";
+        shell = [ "jj-starship" ];
+        format = "$output ";
+      };
       dart.symbol = " ";
       directory.read_only = " 󰌾";
       docker_context.symbol = " ";
@@ -17,7 +24,12 @@
       elm.symbol = " ";
       fennel.symbol = " ";
       fossil_branch.symbol = " ";
-      git_branch.symbol = " ";
+      git_branch = {
+        disabled = true;
+        symbol = " ";
+      };
+      git_commit.disabled = true;
+      git_status.disabled = true;
       golang.symbol = " ";
       guix_shell.symbol = " ";
       haskell.symbol = " ";
