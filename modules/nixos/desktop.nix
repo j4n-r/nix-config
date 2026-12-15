@@ -91,5 +91,6 @@
     pkgs.spotify
     pkgs.vlc
     pkgs.mcpelauncher-ui-qt
+    unstable.herdr-desktop
   ];
 }
