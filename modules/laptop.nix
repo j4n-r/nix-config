@@ -91,5 +91,8 @@
     ];
   };
   environment.sessionVariables.SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+  # programs.niri enables gnome-keyring, which enables gcr-ssh-agent by default
+  # and overwrites SSH_AUTH_SOCK in systemd's user environment with %t/gcr/ssh.
+  services.gnome.gcr-ssh-agent.enable = false;
   system.stateVersion = "24.11";
 }
