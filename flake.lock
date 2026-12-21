@@ -630,11 +630,11 @@
     },
     "nix-private": {
       "locked": {
-        "lastModified": 1796820427,
-        "narHash": "sha256-OqFSM3guxqe5P2nfa2y7g1E5Cf4xzXkJ7N3g1Mshfx0=",
+        "lastModified": 1797890495,
+        "narHash": "sha256-7WLO+81D8AhD9LgxTnaYgMyJuE7bhMQTaT5Pxs4nhgk=",
         "ref": "refs/heads/main",
-        "rev": "f712b169855445697a03ac38c6a6a3ac34b53365",
-        "revCount": 5,
+        "rev": "873d3cbca682d423935d928f4ef3b6a3ba4224a6",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/j4n-r/nix-private"
       },
