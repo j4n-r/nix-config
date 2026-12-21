@@ -5,7 +5,6 @@
 
 {
   imports = [
-    ./gtk.nix
     ./desktop_entries.nix
     ./dms.nix
     ./herdr.nix
@@ -31,12 +30,6 @@
     '';
   };
   home.keyboard.options = [ "ctrl:ralt_rctrl" ];
-  home.pointerCursor = {
-    enable = true;
-    name = "BreezeX-RosePineDawn-Linux";
-    package = pkgs.rose-pine-cursor;
-    size = 32;
-    gtk.enable = true;
-    x11.enable = true;
-  };
+  # DMS manages the active cursor theme/size and writes GTK + Niri cursor config.
+  home.packages = [ pkgs.rose-pine-cursor ];
 }

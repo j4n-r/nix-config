@@ -3,6 +3,8 @@
   home-manager.users.j4n-r.imports = [
     ./home.nix
     ./opencode-rune.nix
+    ./paseo.nix
+    ./pi-roam.nix
   ];
   networking.hostName = "j4n-r-hmb";
 

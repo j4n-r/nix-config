@@ -14,15 +14,39 @@
     };
     zig-overlay.url = "github:mitchellh/zig-overlay";
     dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
+      url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dms-plugin-registry = {
       url = "github:duxlabs-dev/dux-plugin-registry";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    dank-greeter = {
-      url = "github:AvengeMedia/dank-greeter";
+    dux-greeter = {
+      url = "github:duxlabs-dev/dux-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
+    };
+    dux-files = {
+      url = "github:duxlabs-dev/dux-files";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
+    };
+    dux-edit = {
+      url = "github:duxlabs-dev/dux-edit";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
+    };
+    dux-calendar = {
+      url = "github:duxlabs-dev/dux-calendar";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
+    };
+    dux-search = {
+      url = "github:duxlabs-dev/dux-search";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    dux-gop = {
+      url = "github:duxlabs-dev/dux-gop";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     niri = {
@@ -70,6 +94,8 @@
       url = "github:amaanq/helium-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Paseo pins its own nixpkgs so its npmDepsHash matches its lockfile.
+    paseo.url = "github:getpaseo/paseo";
   };
   outputs =
     inputs@{

@@ -5,7 +5,8 @@
     enableFishIntegration = true;
     settings = {
       command = "${config.programs.nushell.package}/bin/nu";
-      theme = "Rose Pine";
+      theme = "dankcolors";
+      app-notifications = "no-clipboard-copy,no-config-reload";
       window-theme = "ghostty";
       window-padding-x = 8;
       window-padding-y = 8;

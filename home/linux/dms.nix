@@ -7,8 +7,10 @@
 
   # The homeAssistantMonitor plugin imports QtWebSockets, which the dms wrapper
   # doesn't ship; the wrapper prefixes its own QML path, so this is appended.
+  # QT_QPA_PLATFORMTHEME must also be visible to dms.service for qtengine theming.
   systemd.user.services.dms.Service.Environment = [
     "NIXPKGS_QT6_QML_IMPORT_PATH=${pkgs.kdePackages.qtwebsockets}/${pkgs.qt6.qtbase.qtQmlPrefix}"
+    "QT_QPA_PLATFORMTHEME=qtengine"
   ];
 
   # Quickshell's QML cache is keyed by path + mtime, and every Nix store file has
@@ -17,8 +19,12 @@
     rm -rf "${config.xdg.cacheHome}/quickshell/qmlcache"
   '';
 
+  programs.dsearch.enable = true;
+
   programs.dank-material-shell = {
     enable = true;
+    # Dux Calendar (modules/nixos/desktop.nix) replaces khal.
+    enableCalendarEvents = false;
     niri = {
       enableKeybinds = false;
       enableSpawn = false;
@@ -28,7 +34,9 @@
         originalFileName = "home-manager";
         filesToInclude = [
           "alttab"
+          "animations"
           "colors"
+          "cursor"
           "layout"
           "outputs"
           "wpblur"
@@ -43,7 +51,7 @@
     settings = {
       # Without this DMS treats the file as pre-2.0 and reruns every migration on
       # each load, e.g. doubling all controlCenterWidgets widths. Bump with DMS.
-      configVersion = 42;
+      configVersion = 52;
       monoFontFamily = "JetBrainsMono NF";
       soundsEnabled = false;
       acMonitorTimeout = 600;
@@ -60,11 +68,12 @@
       currentThemeName = "dynamic";
       currentThemeCategory = "dynamic";
       dynamicTheming = true;
-      customThemeFile = "/home/j4n-r/.config/DankMaterialShell/themes/rosePine/theme.json";
+      customThemeFile = "/home/j4n-r/.config/dms/themes/rosePine/theme.json";
       registryThemeVariants = {
         rosePine = "rosePine";
       };
       matugenScheme = "scheme-tonal-spot";
+      iconThemeDark = "dux-icons";
 
       cursorSettings = {
         theme = "BreezeX-RosePineDawn-Linux";
@@ -109,17 +118,24 @@
             "homeAssistantMonitor"
             "dankscale"
             {
-              id = "cpuUsage";
+              id = "sysmon";
               enabled = true;
-            }
-            {
-              id = "memUsage";
-              enabled = true;
-            }
-            {
-              id = "diskUsage";
-              enabled = true;
-              mountPath = "/";
+              popout = "processes";
+              metrics = [
+                {
+                  device = "cpu";
+                  vals = [ "usage" ];
+                }
+                {
+                  device = "memory";
+                  vals = [ "used" ];
+                }
+                {
+                  device = "disk";
+                  vals = [ "space" ];
+                  mount = "/";
+                }
+              ];
             }
             {
               id = "notificationButton";

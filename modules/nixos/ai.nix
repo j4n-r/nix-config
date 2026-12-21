@@ -17,5 +17,6 @@ in
     agents.codex
     unstable.opencode
     unstable.opencode-desktop
+    agents.pi
   ];
 }

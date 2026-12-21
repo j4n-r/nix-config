@@ -10,7 +10,10 @@
     inputs.nix-private.nixosModules.arrivo-grafana-mcp
     ./nixos/base.nix
     ./nixos/ai.nix
-    inputs.dank-greeter.nixosModules.default
+    inputs.dux-greeter.nixosModules.default
+    inputs.dux-files.nixosModules.default
+    inputs.dux-edit.nixosModules.default
+    inputs.dux-calendar.nixosModules.default
   ];
 
   _module.args.unstable = import inputs.nixpkgs-unstable {
@@ -40,6 +43,7 @@
       inputs.dms.homeModules.dank-material-shell
       inputs.dms-plugin-registry.nixosModules.default
       inputs.dms.homeModules.niri
+      inputs.dux-search.homeModules.dsearch
       inputs.niri.homeModules.niri
     ];
   };

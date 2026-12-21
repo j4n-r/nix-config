@@ -107,62 +107,15 @@ in
         }
       ];
       overview.workspace-shadow.enable = false;
-      spawn-at-startup = [
-        { argv = [ "nm-applet" ]; }
-      ];
       environment = {
         XDG_CURRENT_DESKTOP = "niri";
         QT_QPA_PLATFORM = "wayland";
-        QT_QPA_PLATFORMTHEME = "gtk3";
+        QT_QPA_PLATFORMTHEME = "qtengine";
         ELECTRON_OZONE_PLATFORM_HINT = "auto";
       };
       hotkey-overlay.skip-at-startup = true;
       prefer-no-csd = true;
       screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
-      animations = {
-        workspace-switch.kind.spring = {
-          damping-ratio = 0.80;
-          stiffness = 523;
-          epsilon = 0.0001;
-        };
-        window-open.kind.easing = {
-          duration-ms = 150;
-          curve = "ease-out-expo";
-        };
-        window-close.kind.easing = {
-          duration-ms = 150;
-          curve = "ease-out-quad";
-        };
-        horizontal-view-movement.kind.spring = {
-          damping-ratio = 0.85;
-          stiffness = 423;
-          epsilon = 0.0001;
-        };
-        window-movement.kind.spring = {
-          damping-ratio = 0.75;
-          stiffness = 323;
-          epsilon = 0.0001;
-        };
-        window-resize.kind.spring = {
-          damping-ratio = 0.85;
-          stiffness = 423;
-          epsilon = 0.0001;
-        };
-        config-notification-open-close.kind.spring = {
-          damping-ratio = 0.65;
-          stiffness = 923;
-          epsilon = 0.001;
-        };
-        screenshot-ui-open.kind.easing = {
-          duration-ms = 200;
-          curve = "ease-out-quad";
-        };
-        overview-open-close.kind.spring = {
-          damping-ratio = 0.85;
-          stiffness = 800;
-          epsilon = 0.0001;
-        };
-      };
       window-rules = [
         # DMS's layout.kdl rounds every window (geometry-corner-radius 16). Niri
         # only drops that for maximized/fullscreen windows, not for full-width
@@ -194,7 +147,7 @@ in
             { app-id = "^gnome-calculator$"; }
             { app-id = "^galculator$"; }
             { app-id = "^blueman-manager$"; }
-            { app-id = "^dev\\.duxlabs\\.files$"; }
+            { app-id = "^dev\\.duxlabs\\.files(\\..+)?$"; }
             { app-id = "^steam$"; }
             { app-id = "^xdg-desktop-portal$"; }
           ];
@@ -480,13 +433,90 @@ in
         "Mod+Equal".action.set-column-width = "+10%";
         "Mod+Shift+Minus".action.set-window-height = "-10%";
         "Mod+Shift+Equal".action.set-window-height = "+10%";
-        "XF86Launch1".action.screenshot = [ ];
-        "Ctrl+XF86Launch1".action.screenshot-screen = [ ];
-        "Alt+XF86Launch1".action.screenshot-window = [ ];
-        "Print".action.screenshot = [ ];
-        "Ctrl+Print".action.screenshot-screen = [ ];
-        "Alt+Print".action.screenshot-window = [ ];
-        "Super+S".action.screenshot = [ ];
+        "XF86Launch1" = {
+          hotkey-overlay.title = "Screenshot Region";
+          action.spawn = [
+            "dms"
+            "screenshot"
+          ];
+        };
+        "Ctrl+XF86Launch1" = {
+          hotkey-overlay.title = "Screenshot Screen";
+          action.spawn = [
+            "dms"
+            "screenshot"
+            "full"
+          ];
+        };
+        "Alt+XF86Launch1" = {
+          hotkey-overlay.title = "Screenshot Window";
+          action.spawn = [
+            "dms"
+            "screenshot"
+            "window"
+          ];
+        };
+        "Print" = {
+          hotkey-overlay.title = "Screenshot Region";
+          action.spawn = [
+            "dms"
+            "screenshot"
+          ];
+        };
+        "Ctrl+Print" = {
+          hotkey-overlay.title = "Screenshot Screen";
+          action.spawn = [
+            "dms"
+            "screenshot"
+            "full"
+          ];
+        };
+        "Alt+Print" = {
+          hotkey-overlay.title = "Screenshot Window";
+          action.spawn = [
+            "dms"
+            "screenshot"
+            "window"
+          ];
+        };
+        "Super+S" = {
+          hotkey-overlay.title = "Screenshot Region";
+          action.spawn = [
+            "dms"
+            "screenshot"
+          ];
+        };
+        "Super+Shift+S" = {
+          hotkey-overlay.title = "Screenshot Annotate";
+          action.spawn = [
+            "dms"
+            "screenshot"
+            "draw"
+          ];
+        };
+        "Mod+O" = {
+          hotkey-overlay.title = "Toggle Scratchpad";
+          action.spawn = dms [
+            "scratchpad"
+            "toggle"
+            ""
+          ];
+        };
+        "Mod+Shift+O" = {
+          hotkey-overlay.title = "Move Window to Scratchpad";
+          action.spawn = dms [
+            "scratchpad"
+            "move"
+            ""
+          ];
+        };
+        "Mod+Ctrl+O" = {
+          hotkey-overlay.title = "Restore Window from Scratchpad";
+          action.spawn = dms [
+            "scratchpad"
+            "restore"
+          ];
+        };
         "Mod+Escape" = {
           allow-inhibiting = false;
           action.toggle-keyboard-shortcuts-inhibit = [ ];

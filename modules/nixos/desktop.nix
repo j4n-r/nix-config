@@ -50,7 +50,23 @@
 
   services.flatpak.enable = true;
 
-  programs.dux-files.enable = true;
+  # Exposes Qt6 plugin paths so qtengine can theme Qt apps from DMS.
+  qt.enable = true;
+
+  programs.dux-files = {
+    enable = true;
+    systemd.enable = true;
+    portal = {
+      enable = true;
+      preferred = true;
+      desktop = "niri";
+    };
+  };
+  programs.dux-edit.enable = true;
+  programs.dank-calendar = {
+    enable = true;
+    systemd.enable = true;
+  };
   services.gvfs.enable = true;
   xdg.mime.defaultApplications = {
     "inode/directory" = "dev.duxlabs.files.desktop";
@@ -59,6 +75,7 @@
   };
 
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  environment.sessionVariables.QT_QPA_PLATFORMTHEME = "qtengine";
   environment.sessionVariables.EDITOR = "nvim";
   environment.sessionVariables.VISUAL = "nvim";
 
@@ -72,19 +89,22 @@
   programs.droidcam.enable = true;
 
   environment.systemPackages = [
-    pkgs.networkmanagerapplet
     pkgs.xwayland-satellite
     pkgs.wl-clipboard
     pkgs.libnotify
-    (pkgs.callPackage ./dux-edit.nix {
-      duxQtBase = (inputs.dank-greeter.lib.buildGreeterPkgs pkgs).dux-qt-base;
-    })
+    (pkgs.callPackage ./dux-icons.nix { })
+    inputs.dux-gop.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkgs.adw-gtk3
+    pkgs.adwaita-icon-theme
+    pkgs.hicolor-icon-theme
+    pkgs.qtengine
 
     pkgs.remmina
     unstable.bitwarden-desktop
     unstable.protonmail-desktop
     unstable.proton-vpn
     pkgs.stirling-pdf-desktop
+    (pkgs.callPackage ./darkline.nix { })
     pkgs.obsidian
     unstable.zotero
 
