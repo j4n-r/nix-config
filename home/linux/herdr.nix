@@ -21,32 +21,18 @@
 
   # Herdr desktop app custom layout, keybindings, theme, and mods.
   # Shipped layouts/mods are left untouched so Herdr can overwrite them on start.
-  # Mod directories use recursive = true so each directory remains writable for
-  # Herdr's generated gpui-kit.d.ts and jsconfig.json files.
+  # Mod directories must be symlinked as whole directories (not recursive = true):
+  # gpui-shell canonicalizes relative JS imports (e.g. ./bindings.js, ./sidebar.js)
+  # and rejects them if they resolve outside the canonicalized mod directory.
   xdg.configFile."herdr-app/AGENTS.local.md".source = ./herdr-app/AGENTS.local.md;
   xdg.configFile."herdr-app/keys.json".source = ./herdr-app/keys.json;
   xdg.configFile."herdr-app/layouts/custom.json".source = ./herdr-app/layouts/custom.json;
   xdg.configFile."herdr-app/themes/rose-pine.json".source = ./herdr-app/themes/rose-pine.json;
-  xdg.configFile."herdr-app/mods/prefix" = {
-    source = ./herdr-app/mods/prefix;
-    recursive = true;
-  };
-  xdg.configFile."herdr-app/mods/custom-files" = {
-    source = ./herdr-app/mods/custom-files;
-    recursive = true;
-  };
-  xdg.configFile."herdr-app/mods/custom-sheet-pane" = {
-    source = ./herdr-app/mods/custom-sheet-pane;
-    recursive = true;
-  };
-  xdg.configFile."herdr-app/mods/custom-sheet-side" = {
-    source = ./herdr-app/mods/custom-sheet-side;
-    recursive = true;
-  };
-  xdg.configFile."herdr-app/mods/custom-sheet-tabs" = {
-    source = ./herdr-app/mods/custom-sheet-tabs;
-    recursive = true;
-  };
+  xdg.configFile."herdr-app/mods/prefix".source = ./herdr-app/mods/prefix;
+  xdg.configFile."herdr-app/mods/custom-files".source = ./herdr-app/mods/custom-files;
+  xdg.configFile."herdr-app/mods/custom-sheet-pane".source = ./herdr-app/mods/custom-sheet-pane;
+  xdg.configFile."herdr-app/mods/custom-sheet-side".source = ./herdr-app/mods/custom-sheet-side;
+  xdg.configFile."herdr-app/mods/custom-sheet-tabs".source = ./herdr-app/mods/custom-sheet-tabs;
 
   # Herdr writes zoom, theme, and layout option changes back to settings.json,
   # so seed it only when missing rather than symlinking it read-only.
