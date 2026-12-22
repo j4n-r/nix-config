@@ -12,7 +12,7 @@
 ```nu
 let out = (nix build --no-link --print-out-paths .#nixosConfigurations.j4n-r-tp6.config.system.build.toplevel | str trim)
 nix copy --to ssh://netcache $out
-ssh root@netcache $"nix store sign --key-file /run/secrets/harmonia -r ($out)"
+ssh root@netcache $"nix store sign --key-file /run/secrets/harmonia -r ($out) && ln -sfn ($out) /nix/var/nix/gcroots/tp6-latest && nix-collect-garbage -d"
 ```
 
 ## Overview
