@@ -12,9 +12,11 @@
 
   # Pin only Hex to the laptop's digital mic; every other app keeps the system
   # default input (the AirPods for calls). Hex records through PipeWire's ALSA
-  # plugin, which sends the stream to PIPEWIRE_NODE instead of the default.
+  # plugin, which reads stream properties from PIPEWIRE_ALSA.
+  # Not PIPEWIRE_NODE: it redirects every PipeWire stream, so Annotate's screen
+  # capture lands on the webcam and fails with "no more input formats".
   systemd.user.services.hex.Service.Environment = [
-    "PIPEWIRE_NODE=hex_mic"
+    "PIPEWIRE_ALSA={target.object=hex_mic}"
   ];
 
   # The digital mic's left channel is stuck at a constant offset and its right

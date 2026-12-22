@@ -7,6 +7,15 @@
 
 let
   hex = "${config.programs.hex.package}/bin/hex";
+  # One key: start recording with the pen on (drag with the mouse button to
+  # draw), press again to stop. `annotate toggle` starts with the pen off, and
+  # `annotate draw` never stops a recording.
+  annotate = pkgs.writeShellScript "hex-annotate-pen" ''
+    if [ "$(${hex} annotate status --json | ${pkgs.jq}/bin/jq -r .state)" = recording ]; then
+      exec ${hex} annotate stop
+    fi
+    exec ${hex} annotate draw
+  '';
 in
 {
   imports = [ inputs.hex.homeManagerModules.default ];
@@ -49,6 +58,21 @@ in
       action.spawn = [
         hex
         "paste-last"
+      ];
+    };
+    "Super+A" = {
+      repeat = false;
+      hotkey-overlay.title = "Start/stop Hex annotation";
+      action.spawn = [ "${annotate}" ];
+    };
+    # Not plain Escape: Niri would take it from every app all the time.
+    "Super+Shift+A" = {
+      repeat = false;
+      hotkey-overlay.title = "Discard Hex annotation";
+      action.spawn = [
+        hex
+        "annotate"
+        "cancel"
       ];
     };
   };
