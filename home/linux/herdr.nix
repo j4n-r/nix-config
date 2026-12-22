@@ -12,8 +12,8 @@
   ];
 
   # herdr-core (hc, used by the Herdr desktop app) has its own settings; the
-  # herdr TUI's default_shell below does not apply to it. Without this it opens
-  # fish for new terminals and for terminals restored at boot.
+  # herdr TUI's default_shell below does not apply to it. Set here for new
+  # terminals and for terminals restored at boot.
   xdg.configFile."herdr-core/config.toml".text = ''
     # Managed by home-manager.
     shell = ["nu"]

@@ -1,7 +1,8 @@
 { ... }:
 
-# Nushell alongside fish (herdr and Ghostty open nu). Starship, zoxide and
-# direnv hook into nu automatically through home.shell.enableNushellIntegration.
+# Nushell, the interactive shell everywhere: herdr and Ghostty open it, and bash
+# hands over to it at login (modules/base.nix). Starship, zoxide and direnv hook
+# into nu automatically through home.shell.enableNushellIntegration.
 {
   programs.nushell = {
     enable = true;
@@ -46,7 +47,7 @@
       })
     '';
 
-    # Mirrors the fish aliases. Plain `ls` stays nu's structured builtin.
+    # Plain `ls` stays nu's structured builtin.
     shellAliases = {
       cat = "bat";
       copy = "dms clipboard copy";
@@ -60,9 +61,5 @@
   };
 
   # Completions for external commands, which nu lacks out of the box.
-  # Kept out of fish so fish keeps its own completions.
-  programs.carapace = {
-    enable = true;
-    enableFishIntegration = false;
-  };
+  programs.carapace.enable = true;
 }

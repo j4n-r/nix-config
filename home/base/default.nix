@@ -6,7 +6,6 @@
     ./git.nix
     ./ssh.nix
     ./fonts.nix
-    ./fish.nix
     ./nushell.nix
     ./starship.nix
     ./zathura.nix

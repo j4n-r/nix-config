@@ -2,7 +2,6 @@
 {
   programs.ghostty = {
     enable = true;
-    enableFishIntegration = true;
     settings = {
       command = "${config.programs.nushell.package}/bin/nu";
       theme = "dankcolors";

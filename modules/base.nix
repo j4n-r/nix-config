@@ -23,10 +23,12 @@
 
   programs.bash = {
     interactiveShellInit = ''
-      if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "fish" && -z ''${BASH_EXECUTION_STRING} ]]
+      # Interactive bash hands over to nu. Scripts and `bash -c` (Pi's agent, pi-env) keep bash: they are
+      # not interactive or set BASH_EXECUTION_STRING. A bash started from nu stays bash.
+      if [[ $(${pkgs.procps}/bin/ps --no-header --pid=$PPID --format=comm) != "nu" && -z ''${BASH_EXECUTION_STRING} ]]
       then
         shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=""
-        exec ${pkgs.fish}/bin/fish $LOGIN_OPTION
+        exec ${pkgs.nushell}/bin/nu $LOGIN_OPTION
       fi
     '';
   };

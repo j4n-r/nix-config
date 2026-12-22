@@ -34,7 +34,6 @@ ssh root@netcache $"nix store sign --key-file /run/secrets/harmonia -r ($out)"
 │   │   ├── cmd.nix
 │   │   ├── default.nix
 │   │   ├── direnv.nix
-│   │   ├── fish.nix
 │   │   ├── fonts.nix
 │   │   ├── ghostty.nix
 │   │   ├── git.nix
