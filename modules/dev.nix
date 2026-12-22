@@ -26,7 +26,6 @@
     )
     pkgs.tree-sitter
     pkgs.lua-language-server
-    pkgs.lazygit
     pkgs.jujutsu
     pkgs.tokei
     pkgs.qemu

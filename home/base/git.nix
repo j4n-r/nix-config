@@ -11,18 +11,6 @@
     };
   };
 
-  programs.lazygit = {
-    enable = true;
-    package = null; # Installed system-wide in modules/dev.nix.
-    settings.git = {
-      paging = {
-        colorArg = "always";
-        pager = "delta --dark --paging=never --side-by-side=false";
-      };
-      diffContextSize = 6;
-    };
-  };
-
   programs.git = {
     enable = true;
     # Typst PDFs contain no NUL bytes in their header, so git would diff them
