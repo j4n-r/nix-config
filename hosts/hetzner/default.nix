@@ -46,20 +46,7 @@
 
   sops.defaultSopsFile = ./secrets.yaml;
 
-  services.stirling-pdf = {
-    enable = true;
-    environment = {
-      SERVER_ADDRESS = "127.0.0.1";
-      SERVER_PORT = 8080;
-    };
-  };
-
-  services.caddy = {
-    enable = true;
-    virtualHosts."pdf.j4n.me".extraConfig = ''
-      reverse_proxy 127.0.0.1:8080
-    '';
-  };
+  services.caddy.enable = true;
 
   networking.firewall.allowedTCPPorts = [
     80
