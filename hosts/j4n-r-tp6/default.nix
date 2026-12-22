@@ -1,5 +1,6 @@
 {
   imports = [ ./hardware-configuration.nix ];
+  home-manager.users.j4n-r.imports = [ ./pi-roam.nix ];
   networking.hostName = "j4n-r-tp6";
 
   # Start user services (herdr-core) at boot and keep them running without a login.
