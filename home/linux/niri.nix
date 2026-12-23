@@ -238,6 +238,15 @@ in
             "lock"
           ];
         };
+        "Super+B" = {
+          hotkey-overlay.title = "Toggle Bar";
+          action.spawn = dms [
+            "bar"
+            "toggle"
+            "index"
+            "0"
+          ];
+        };
         "Mod+Shift+E".action.quit = [ ];
         "Ctrl+Alt+Delete" = {
           hotkey-overlay.title = "Task Manager";
