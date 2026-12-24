@@ -58,6 +58,9 @@
     }
   ];
   powerManagement.enable = true;
+  # Wi-Fi power saving adds up to 100 ms to a round trip when little is sent, such as single keys
+  # typed into a remote terminal.
+  networking.networkmanager.wifi.powersave = false;
   services.power-profiles-daemon.enable = true;
   services.fwupd.enable = true;
   services.printing.enable = true;
