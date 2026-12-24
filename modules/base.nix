@@ -40,6 +40,7 @@
   environment.systemPackages = [
     unstable.herdr
     pkgs.neovim
+    pkgs.helix
     pkgs.vim
     pkgs.tldr
     pkgs.bat
