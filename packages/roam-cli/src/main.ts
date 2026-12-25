@@ -20,6 +20,7 @@ const HELP = `roam - Pi Roam's chats in the terminal, live
 In a chat: Enter sends (a working agent takes it at its next step), Alt+Enter queues it for
 after, Shift+Enter is a new line, Esc stops the agent, Ctrl+S goes to the chats, Ctrl+O opens the
 tool calls, Page Up and the wheel go back in the chat, Ctrl+D leaves.
+In the chats: type to narrow them, Ctrl+N and Ctrl+P or the arrows move, Enter opens.
 `;
 
 async function main(args: readonly string[]): Promise<number> {

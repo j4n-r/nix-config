@@ -21,6 +21,7 @@ roam logout
 | Shift+Enter | New line |
 | Esc | Stops the agent; what was queued comes back into the editor |
 | Ctrl+S | The chats, and Esc back; what you were writing waits in its chat |
+| Ctrl+N, Ctrl+P | Down and up in the chats, as the arrows |
 | Ctrl+O | Opens and closes the tool calls |
 | Page Up, Page Down, wheel | Go through the chat; older messages load at the top |
 | Ctrl+D, twice Ctrl+C | Leaves; the agent goes on |

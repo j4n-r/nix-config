@@ -7,6 +7,10 @@ import { ago } from "./text.ts";
 
 const STATE = { working: "● ", "needs-you": "? ", failed: "! ", none: "  " } as const;
 
+/** The arrow keys as a terminal sends them. */
+const UP = "\x1b[A";
+const DOWN = "\x1b[B";
+
 /** The chats to pick from. */
 export class Picker implements Component, Focusable {
 	/** Page keys move in the list, not the screen. */
@@ -63,6 +67,8 @@ export class Picker implements Component, Focusable {
 
 	handleInput(data: string): void {
 		if (matchesKey(data, "escape") || matchesKey(data, "ctrl+c")) return this.onLeave();
+		if (matchesKey(data, "ctrl+n")) return this.#list.handleInput(DOWN);
+		if (matchesKey(data, "ctrl+p")) return this.#list.handleInput(UP);
 		if (["up", "down", "pageUp", "pageDown", "enter"].some((key) => matchesKey(data, key as "up"))) return this.#list.handleInput(data);
 		const before = this.#input.getValue();
 		this.#input.handleInput(data);

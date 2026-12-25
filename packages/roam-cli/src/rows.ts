@@ -50,10 +50,25 @@ export class Rows extends Container {
 		this.#theme = theme;
 	}
 
+	/** Whether the tool calls are open. */
+	get toolsOpen(): boolean {
+		return this.#expanded;
+	}
+
 	/** Opens or closes every tool call. */
 	toggleTools(): void {
 		this.#expanded = !this.#expanded;
 		for (const tool of this.#tools.values()) tool.setExpanded(this.#expanded);
+	}
+
+	/** Where each tool call shown is, at `width`: its first line and the one after its last. */
+	toolsAt(width: number): readonly { readonly tool: Component; readonly from: number; readonly to: number }[] {
+		let line = 0;
+		return this.children.flatMap((child) => {
+			const from = line;
+			line += child.render(width).length;
+			return child instanceof ToolExecutionComponent ? [{ tool: child, from, to: line }] : [];
+		});
 	}
 
 	/** Shows `view`. */

@@ -53,6 +53,8 @@ export class Screen {
 	/** A line for the person, until their next key. */
 	#notice = "";
 	#turn = 0;
+	/** Where the tool calls were opened from, to go back there on closing: the end, or `away` from any of them at `top`. */
+	#openedFrom = { end: false, away: false, top: 0 };
 	/** When Ctrl+C was last pressed in an empty editor. */
 	#pressedAt = 0;
 
@@ -182,15 +184,14 @@ export class Screen {
 			this.#status();
 		}
 		if (this.#tui.getFocusedComponent() !== this.#editor || this.#open === undefined) return undefined;
-		const { chat, rows } = this.#open;
+		const { chat } = this.#open;
 		if (matchesKey(data, "escape")) {
 			if (this.#editor.isShowingAutocomplete() || !chat.working) return undefined;
 			void this.#stop();
 		} else if (matchesKey(data, "alt+enter")) void this.#send(this.#editor.getExpandedText(), "followUp");
 		else if (matchesKey(data, "ctrl+s")) this.#showPicker();
 		else if (this.#keys.matches(data, "app.tools.expand" as never)) {
-			rows.toggleTools();
-			this.#tui.requestRender();
+			this.#toggleTools();
 		} else if (matchesKey(data, "ctrl+c")) {
 			if (this.#editor.getText() !== "") this.#editor.setText("");
 			else if (Date.now() - this.#pressedAt < TWICE_MS) this.leave();
@@ -202,6 +203,32 @@ export class Screen {
 		} else if (matchesKey(data, "ctrl+d") && this.#editor.getText() === "") this.leave();
 		else return undefined;
 		return { consume: true };
+	}
+
+	/**
+	 * Opens or closes the tool calls, the one being looked at staying where it is on the screen: they open above the end,
+	 * out of sight, else. With none in sight, the last one comes into it.
+	 */
+	#toggleTools(): void {
+		const { rows, scroll } = this.#open!;
+		const width = scroll.getContentWidth(this.#tui.terminal.columns);
+		const [top, bottom] = [scroll.scrollTop, scroll.scrollTop + scroll.viewportHeight];
+		const before = rows.toolsAt(width);
+		// One that begins on the screen, before one cut off above.
+		const seen =
+			before.find(({ from }) => from >= top && from < bottom) ?? before.find(({ from, to }) => to > top && from < top);
+		const looked = seen ?? before.at(-1);
+		if (looked === undefined) return this.#say("There is no tool call to open.");
+		const from = { end: scroll.isFollowingEnd, away: seen === undefined, top };
+		rows.toggleTools();
+		// Laid out anew first: the view can't go where its old height ended.
+		this.#tui.renderNow();
+		const now = rows.toolsAt(width).find(({ tool }) => tool === looked.tool)!;
+		if (rows.toolsOpen) this.#openedFrom = from;
+		if (!rows.toolsOpen && this.#openedFrom.end) scroll.scrollToEnd();
+		else if (!rows.toolsOpen && this.#openedFrom.away) scroll.scrollTo(this.#openedFrom.top);
+		else scroll.scrollTo(Math.max(0, now.from - (seen === undefined ? 1 : Math.max(0, seen.from - top))));
+		this.#tui.requestRender();
 	}
 
 	async #send(text: string, whenBusy: "steer" | "followUp"): Promise<void> {
