@@ -31,5 +31,11 @@
   };
   home.keyboard.options = [ "ctrl:ralt_rctrl" ];
   # DMS manages the active cursor theme/size and writes GTK + Niri cursor config.
-  home.packages = [ pkgs.rose-pine-cursor ];
+  home.packages = [
+    pkgs.rose-pine-cursor
+    # Pi Roam's chats in a terminal. After an update of Pi Roam, both laptops need the rebuild.
+    (pkgs.callPackage ../../packages/roam-cli {
+      pi-roam = pkgs.callPackage ../../packages/pi-roam.nix { };
+    })
+  ];
 }

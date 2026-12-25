@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs roam with the libraries and the Node of the Pi Roam installed here, so both always have one version.
+here=$(dirname "$(readlink -f "$0")")
+pi_roam=${PI_ROAM:-$(dirname "$(dirname "$(readlink -f "$(command -v pi-roam)")")")}
+if [ ! -x "$pi_roam/node/bin/node" ]; then
+	echo "roam: Pi Roam isn't installed here (no pi-roam in PATH); PI_ROAM can name its folder" >&2
+	exit 1
+fi
+export PI_ROAM="$pi_roam" PI_PACKAGE_DIR="$here/../node_modules/@earendil-works/pi-coding-agent"
+exec "$pi_roam/node/bin/node" --disable-warning=ExperimentalWarning --import "$here/../src/libraries.ts" "$here/../src/main.ts" "$@"

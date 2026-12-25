@@ -169,6 +169,15 @@ in
       # (user launches), so windows that agents open in the background, such as
       # test VMs, don't steal focus.
       debug.strict-new-window-focus-policy = true;
+      # Niri's own window switcher keys but Alt+` and Alt+Shift+`, which Helix uses. Super+` still
+      # goes through the windows of one app.
+      recent-windows.binds = {
+        "Alt+Tab".action.next-window = { };
+        "Alt+Shift+Tab".action.previous-window = { };
+        "Mod+Shift+Tab".action.previous-window = { };
+        "Mod+grave".action.next-window.filter = "app-id";
+        "Mod+Shift+grave".action.previous-window.filter = "app-id";
+      };
       binds = {
         "Super+Tab" = {
           repeat = false;
